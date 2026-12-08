@@ -1,5 +1,13 @@
-// Activhome Back Button Card - v20260110-02
+// Activhome Back Button Card - v0.1.1
 // Type: custom:activhome-back-button-card
+//
+// CHANGELOG v0.1.1:
+// - CORRECTIF: éditeur visuel vide avec les versions récentes de Home Assistant.
+//   HA peut appeler setConfig() avant d'insérer l'éditeur dans la page : la zone de
+//   dessin (shadowRoot) n'existait pas encore, le rendu échouait sans bruit et n'était
+//   jamais retenté. La zone de dessin est désormais créée dès la construction.
+// - CORRECTIF INSTALLATION: hacs.json enregistré sans BOM (caractère invisible en tête
+//   de fichier) ; HACS refusait la mise à jour (« missing the hacs.json file »).
 //
 // Objectif : une carte dédiée au bouton "Retour" (sous-vues incluses)
 // + option "flottante" (position fixe) + styles/presets Activhome identiques aux autres cartes
@@ -433,6 +441,12 @@
   }
 
   class ActivhomeBackButtonCardEditor extends HTMLElement {
+    constructor() {
+      super();
+      // v0.1.1 : zone de dessin créée tout de suite, quel que soit l'ordre d'appel de HA
+      this.attachShadow({ mode: "open" });
+    }
+
     set hass(hass) {
       this._hass = hass;
       if (this._globalFieldsEl) this._buildFields();
@@ -490,6 +504,7 @@
 
     _ensureRendered() {
       if (this._rendered) return;
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       this._rendered = true;
 
       this.shadowRoot.innerHTML = `
